@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>Carla Urizzi | portfólio UGC</title>
-<meta name="description" content="Carla Urizzi, UGC creator de beleza, skincare, moda e mais. Vídeos com cara de gente real, entrega em 15 dias.">
+<meta name="description" content="Carla Urizzi, UGC creator de beleza, skincare, lifestyle e tech. Vídeos autênticos, entrega em 15 dias.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <!-- Prévia do link (WhatsApp etc.). Se o endereço do site mudar, troque aqui em og:url e og:image. -->
 <meta property="og:title" content="Carla Urizzi | UGC creator">
-<meta property="og:description" content="Crio vídeos que parecem de gente real e fazem a sua marca vender: roteiro aprovado por você e edição pronta pra anúncio.">
+<meta property="og:description" content="Crio vídeos autênticos que conectam marcas e consumidores por meio de experiências reais, storytelling e demonstrações criativas de produtos.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://carlaurizzi.github.io/ugc/">
 <meta property="og:image" content="https://carlaurizzi.github.io/ugc/midia/capa.jpg">
@@ -95,6 +95,9 @@ section[id],#faixa{scroll-margin-top:calc(var(--nav) + 8px)}
 .sobre-grid .foto{aspect-ratio:4/5}
 .sobre-grid h2{margin-top:0}
 .sobre-txt{margin-top:16px;max-width:520px}
+.sobre-txt p+p{margin-top:10px}
+.difs-tit{margin-top:22px;font-weight:600;color:var(--titulo)}
+.difs-tit+.difs{margin-top:12px}
 .difs{list-style:none;margin:26px 0 28px;display:grid;gap:14px}
 .difs li{display:flex;gap:14px;align-items:flex-start;color:var(--titulo);font-weight:500}
 .ck{flex:none;width:26px;height:26px;border-radius:50%;background:var(--preto);display:flex;align-items:center;justify-content:center;margin-top:-1px}
@@ -451,8 +454,9 @@ function montaSobre(){
   var c=$('sobreConteudo');
   var g=cria('div','sobre-grid');
   g.appendChild(foto(DADOS.fotoSobre,DADOS.nome+' no dia a dia','Você no dia a dia: rotina, café, gravando. Foto real vale mais que pose',DADOS.fotoSobre||'midia/sobre.jpg'));
-  var d=cria('div','','<span class="etq">Sobre mim</span><h2>Prazer, eu sou a '+esc(primeiroNome())+'.</h2>'+
-    '<p class="sobre-txt">'+esc(DADOS.sobreTexto)+'</p>'+
+  var d=cria('div','','<span class="etq">Sobre mim</span><h2>'+esc(DADOS.sobreTitulo)+'</h2>'+
+    '<div class="sobre-txt">'+[].concat(DADOS.sobreTexto).map(function(p){return '<p>'+esc(p)+'</p>'}).join('')+'</div>'+
+    '<p class="difs-tit">'+esc(DADOS.diferenciaisTitulo)+'</p>'+
     '<ul class="difs">'+(DADOS.diferenciais||[]).map(function(t){return '<li>'+ICO_CHECK+'<span>'+esc(t)+'</span></li>'}).join('')+'</ul>'+
     '<span class="metodo">✦ Formada no <b>Método Profissão do Futuro</b> · aluna da Rafa Chagas</span>');
   g.appendChild(d);c.appendChild(g);
@@ -635,16 +639,16 @@ var DADOS = {
   umami: "",
 
   // Seus nichos em uma linha curta, para "UGC creator de ..."
-  nichosResumo: "beleza, skincare, moda, casa e mais",
+  nichosResumo: "beleza, skincare, lifestyle e tech",
 
   // Frase curta do que você faz pela marca
-  frase: "Crio vídeos que parecem de gente real e fazem a sua marca vender: roteiro aprovado por você e edição pronta pra anúncio.",
+  frase: "Crio vídeos autênticos que conectam marcas e consumidores por meio de experiências reais, storytelling e demonstrações criativas de produtos.",
 
   // Três números da capa. n = o número (deixe "" para aparecer como lacuna), l = o rótulo
   provas: [
-    { n: "",        l: "vídeos gravados" },   // ex.: "40+"
-    { n: "",        l: "marcas atendidas" },  // ex.: "12"
-    { n: "15 dias", l: "prazo de entrega" }
+    { n: "UGC",     l: "Conteúdo autêntico" },
+    { n: "5+",      l: "Nichos de atuação" },
+    { n: "15 dias", l: "Prazo de entrega" }
   ],
 
   // Foto de capa (retrato). Se o arquivo não existir, aparece o espaço listrado
@@ -653,14 +657,24 @@ var DADOS = {
   // Segunda foto, no dia a dia
   fotoSobre: "midia/sobre.jpg",
 
-  // Texto do "Sobre mim", em primeira pessoa (troque a parte entre colchetes)
-  sobreTexto: "Moro em Jaraguá do Sul e crio conteúdo UGC para marcas de beleza, skincare, moda, casa, comida, fitness, tech e viagem: vídeos com cara de gente real, que prendem nos primeiros segundos. [Conte aqui a sua rotina e por que as marcas do seu nicho combinam com você.]",
+  // Título do "Sobre mim"
+  sobreTitulo: "Prazer, eu sou a Carla!",
 
-  // Três diferenciais
+  // Texto do "Sobre mim": cada item é um parágrafo
+  sobreTexto: [
+    "Sou de Jaraguá do Sul, Santa Catarina, e apaixonada por descobrir produtos, experimentar novidades e transformar experiências do dia a dia em conteúdo.",
+    "Como UGC Creator, meu objetivo é criar vídeos naturais, criativos e estratégicos, que aproximam marcas de pessoas reais. Trabalho com conteúdos de beleza, skincare, lifestyle, moda, casa, tecnologia e viagens.",
+    "Acredito que um bom vídeo não precisa parecer um comercial. Ele precisa despertar curiosidade, gerar identificação e fazer a pessoa querer conhecer o produto."
+  ],
+
+  // Título e lista de diferenciais
+  diferenciaisTitulo: "O que você pode esperar do meu trabalho:",
   diferenciais: [
-    "Estudo a dor do cliente da marca antes de criar.",
-    "Roteiro meu, aprovado pela marca antes de gravar.",
-    "Edição pronta pra anúncio, com gancho forte e som tratado."
+    "Pesquisa e planejamento de conteúdo alinhados à identidade da marca.",
+    "Roteiros criativos com storytelling e ganchos que despertam atenção.",
+    "Produção de vídeos naturais, com demonstrações reais dos produtos.",
+    "Edição cuidadosa, com legendas, cortes dinâmicos e áudio tratado.",
+    "Comunicação próxima e atenção aos detalhes em cada projeto."
   ],
 
   // Os 3 MELHORES vídeos (não os mais recentes). O primeiro é o mais forte.
