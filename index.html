@@ -114,7 +114,7 @@ section[id]{scroll-margin-top:calc(var(--nav) + 8px)}
 .forte-leg{display:block;color:var(--roxo);font-size:13px;font-weight:600;margin-top:10px}
 /* capa editorial (cores e fontes do sistema visual da Carla) */
 .vid-box.ed{container-type:inline-size;background:#3a1f17;border-color:#3a1f17}
-.vid-box.ed .foto-ed{position:absolute;left:0;right:0;top:0;height:66%;overflow:hidden}
+.vid-box.ed .foto-ed{position:absolute;left:0;right:0;top:0;height:66%;overflow:hidden;background:repeating-linear-gradient(135deg,#F6F6F4 0 12px,#ECECE8 12px 24px)}
 .vid-box.ed .foto-ed img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .vid-box.ed .faixa-ed{position:absolute;left:0;right:0;bottom:0;height:34%;background:#3a1f17;padding:4.5cqw 6cqw 5cqw;display:flex;flex-direction:column;justify-content:space-between;text-align:left}
 .faixa-ed .k{font:500 max(12px,4.4cqw)/1.2 'DM Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#feb3c6}
@@ -197,7 +197,7 @@ section[id]{scroll-margin-top:calc(var(--nav) + 8px)}
 .player iframe{display:none;border:0}
 .player.yt iframe{display:block}
 .player.yt video{display:none}
-.vid-box img{z-index:0}
+.vid-box img{z-index:0;max-width:none}
 .player .x{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .player .x svg{width:18px;height:18px;stroke:var(--preto);stroke-width:2.4;stroke-linecap:round;fill:none}
 
@@ -368,25 +368,19 @@ function cartaoVideo(v,o){
     box.lastChild.setAttribute('aria-label','Assistir '+(v.titulo||'vídeo'));
   }else if(yt){
     /* YouTube: miniatura vertical; o vídeo toca no player grande ao clicar */
-    var th=new Image();th.alt='';th.loading='lazy';th.decoding='async';
-    var usaEd=!!v.capa;   /* capa própria: foto + faixa editorial */
-    th.onerror=function(){
-      if(usaEd){usaEd=false;box.classList.remove('ed');var fe=box.querySelector('.foto-ed'),fx=box.querySelector('.faixa-ed');if(fe)fe.remove();if(fx)fx.remove();box.appendChild(th)}
-      if(th.dataset.tent!=='1'){th.dataset.tent='1';th.src='https://i.ytimg.com/vi/'+yt+'/hqdefault.jpg'}
-      else{th.remove();var pb=box.querySelector('.play');if(pb)pb.remove();card.classList.add('sem');poeDica()}
-    };
-    if(usaEd){
-      th.src=encodeURI(v.capa);
-      if(v.foco)th.style.objectPosition=v.foco;
-      box.classList.add('ed');
-      var fe=cria('div','foto-ed');fe.appendChild(th);box.appendChild(fe);
-      var tit=esc(v.chamada||v.titulo||'').replace(/\*(.+?)\*/g,'<i>$1</i>');
-      box.appendChild(cria('div','faixa-ed','<span class="k">'+esc(v.kicker||v.nicho||'')+'</span><p class="t">'+tit+'</p><span class="c">Carla Urizzi · UGC</span>'));
-    }else{
-      th.src='https://i.ytimg.com/vi/'+yt+'/oar2.jpg';
-      box.appendChild(th);
-    }
-    box.appendChild(cria('button','play'));
+    var th=new Image();th.alt='';th.decoding='async';
+    /* Capa editorial: foto + faixa. A foto vem de midia/capas; se faltar, usa quadros do YouTube (do melhor para o pior) */
+    var fontes=[];
+    if(v.capa)fontes.push(encodeURI(v.capa));
+    fontes.push('https://i.ytimg.com/vi/'+yt+'/oar2.jpg','https://i.ytimg.com/vi/'+yt+'/maxresdefault.jpg','https://i.ytimg.com/vi/'+yt+'/hqdefault.jpg');
+    var fi=0;
+    th.onerror=function(){fi++;if(fi<fontes.length){th.src=fontes[fi]}else{th.remove()}};
+    th.src=fontes[0];
+    if(v.foco)th.style.objectPosition=v.foco;
+    box.classList.add('ed');
+    var fe=cria('div','foto-ed');fe.appendChild(th);box.appendChild(fe);
+    var tit=esc(v.chamada||v.titulo||'').replace(/\*(.+?)\*/g,'<i></i>');
+    box.appendChild(cria('div','faixa-ed','<span class="k">'+esc(v.kicker||v.nicho||'')+'</span><p class="t">'+tit+'</p><span class="c">Carla Urizzi · UGC</span>'));    box.appendChild(cria('button','play'));
     box.lastChild.setAttribute('aria-label','Assistir '+(v.titulo||'vídeo'));
   }else{card.classList.add('sem')}
   card.appendChild(box);
