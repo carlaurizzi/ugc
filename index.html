@@ -152,20 +152,20 @@ section[id],#faixa{scroll-margin-top:calc(var(--nav) + 8px)}
 .carr .card-v{flex:0 0 calc((100% - 48px)/4);scroll-snap-align:start}
 .carr img,.carr video{-webkit-user-drag:none}
 
-/* marcas */
-.elogios{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.elogio{background:#fff;border:1px solid var(--linha);border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:18px;min-height:210px}
-.elogio blockquote{font-size:16px;color:var(--titulo);line-height:1.55;flex:1}
-.elogio .quem b{display:block;font-weight:600;color:var(--titulo);font-size:15px}
-.elogio .quem span{font-size:13px;color:var(--apoio)}
-.elogio.vz{border:1.5px dashed #C4C4BE;background:transparent;align-items:center;justify-content:center;text-align:center;color:var(--apoio);font-size:14px;gap:6px}
-.elogio.vz b{color:var(--texto);font-weight:600}
-.lista-marcas{margin-top:40px}
-.lista-marcas h3{font-size:16px;letter-spacing:-.02em;margin-bottom:14px}
-.pilulas{display:flex;flex-wrap:wrap;gap:10px}
-.pilulas span{background:#fff;border:1px solid var(--linha);border-radius:999px;padding:8px 18px;font-size:14px;font-weight:500;color:var(--titulo)}
-.pilulas span.vz{border:1.5px dashed #C4C4BE;background:transparent;color:var(--apoio);font-weight:400}
-
+/* processo */
+.passos{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;counter-reset:p}
+.passo{background:#fff;border:1px solid var(--linha);border-radius:20px;padding:26px}
+.passo .n{width:34px;height:34px;border-radius:50%;background:var(--preto);color:#fff;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.passo h3{font-size:18px;letter-spacing:-.025em;margin-bottom:6px}
+.passo p{font-size:14.5px;color:var(--texto)}
+/* pacotes */
+.pacotes{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
+.pacote{background:#fff;border:1px solid var(--linha);border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:14px}
+.pacote.top{border:2px solid var(--preto)}
+.pacote h3{font-size:18px;letter-spacing:-.025em}
+.pacote .inc{color:var(--apoio);font-size:14.5px;flex:1}
+.pacote .preco{font-size:34px;font-weight:600;color:var(--titulo);letter-spacing:-.04em;line-height:1}
+.pacote .btn{width:100%}
 /* contato */
 .contato{text-align:center}
 .contato h2{margin-top:16px}
@@ -212,7 +212,7 @@ section[id],#faixa{scroll-margin-top:calc(var(--nav) + 8px)}
   .duvidas{grid-template-columns:repeat(2,1fr)}
   .sobre-grid{gap:40px}
 }
-@media (max-width:820px){
+@media (max-width:900px){
   .burger{display:flex}
   .nav{position:absolute;top:var(--nav);left:0;right:0;background:#fff;border-bottom:1px solid var(--linha);flex-direction:column;align-items:stretch;gap:0;padding:8px 24px 18px;display:none}
   .nav.aberto{display:flex}
@@ -223,7 +223,8 @@ section[id],#faixa{scroll-margin-top:calc(var(--nav) + 8px)}
   .selo{left:12px;bottom:12px}
   .sobre-grid{grid-template-columns:1fr}
   .sobre-grid .foto{max-width:440px}
-  .elogios{grid-template-columns:1fr}
+  .passos{grid-template-columns:repeat(2,1fr)}
+  .pacotes{grid-template-columns:1fr}
   .sec{padding:64px 0}
 }
 /* celular */
@@ -243,6 +244,7 @@ section[id],#faixa{scroll-margin-top:calc(var(--nav) + 8px)}
   .orc{padding:20px}
   .orc form{grid-template-columns:1fr}
   .duvidas{grid-template-columns:1fr;gap:20px}
+  .passos{grid-template-columns:1fr}
   .sec{padding:56px 0}
 }
 @media (prefers-reduced-motion:reduce){
@@ -261,7 +263,8 @@ section[id],#faixa{scroll-margin-top:calc(var(--nav) + 8px)}
       <a class="lk" href="#sobre">Sobre mim</a>
       <a class="lk" href="#destaques">Destaques</a>
       <a class="lk" href="#nichos">Nichos</a>
-      <a class="lk" href="#marcas">O que as marcas falam</a>
+      <a class="lk" href="#processo">Como funciona</a>
+      <a class="lk" href="#pacotes">Pacotes</a>
       <a class="lk" href="#contato">Contato</a>
       <a class="btn btn-p" href="#contato">Falar comigo</a>
     </nav>
@@ -274,8 +277,9 @@ section[id],#faixa{scroll-margin-top:calc(var(--nav) + 8px)}
   <div class="faixa" id="faixa" aria-label="Marcas que já atendi"></div>
   <section class="sec cinza" id="destaques"><div class="wrap" id="destConteudo"></div></section>
   <section class="sec" id="nichos"><div class="wrap" id="nichosConteudo"></div></section>
-  <section class="sec cinza" id="marcas"><div class="wrap" id="marcasConteudo"></div></section>
-  <section class="sec contato" id="contato"><div class="wrap" id="contatoConteudo"></div></section>
+  <section class="sec cinza" id="processo"><div class="wrap" id="processoConteudo"></div></section>
+  <section class="sec" id="pacotes"><div class="wrap" id="pacotesConteudo"></div></section>
+  <section class="sec cinza contato" id="contato"><div class="wrap" id="contatoConteudo"></div></section>
 </main>
 <footer class="rodape"><div class="wrap" id="rodape"></div></footer>
 
@@ -306,9 +310,9 @@ var temHover=window.matchMedia('(hover:hover)').matches;
 /* Contato: WhatsApp com mensagem pronta; sem WhatsApp vira e-mail com assunto pronto */
 function temZap(){return String(DADOS.whatsapp||'').replace(/\D/g,'').length>=10}
 function msgPronta(){return 'Oi, '+primeiroNome()+'! Vi seu portfólio e quero conversar sobre vídeos pra minha marca.'}
-function linkContato(){
-  if(temZap()){return 'https://wa.me/'+String(DADOS.whatsapp).replace(/\D/g,'')+'?text='+encodeURIComponent(msgPronta())}
-  return 'mailto:'+DADOS.email+'?subject='+encodeURIComponent('Vi seu portfólio e quero conversar sobre vídeos pra minha marca')+'&body='+encodeURIComponent(msgPronta())
+function linkContato(texto){
+  if(temZap()){return 'https://wa.me/'+String(DADOS.whatsapp).replace(/\D/g,'')+'?text='+encodeURIComponent(texto||msgPronta())}
+  return 'mailto:'+DADOS.email+'?subject='+encodeURIComponent('Vi seu portfólio e quero conversar sobre vídeos pra minha marca')+'&body='+encodeURIComponent(texto||msgPronta())
 }
 function rotuloContato(){return temZap()?'Chamar no WhatsApp':'Enviar e-mail'}
 function icoContato(){return temZap()?ICO_ZAP:ICO_MAIL}
@@ -347,9 +351,14 @@ function cartaoVideo(v,o){
   o=o||{};
   var card=cria('div','card-v'+(o.forte?' forte':''));
   var box=cria('div','vid-box');
-  box.innerHTML='<div class="dica">'+ICO_VIDEO+'<span>'+esc(o.dica||'Coloque o vídeo aqui')+'</span><code>'+esc(v.video||o.arquivo||'')+'</code></div>';
+  /* A dica listrada só aparece quando NÃO há vídeo (ou se ele falhar ao carregar) */
+  function poeDica(){
+    if(box.querySelector('.dica'))return;
+    box.insertBefore(cria('div','dica',ICO_VIDEO+'<span>'+esc(o.dica||'Coloque o vídeo aqui')+'</span><code>'+esc(v.video||o.arquivo||'')+'</code>'),box.firstChild);
+  }
   var vid=null;
   var yt=v.video?'':ytId(v.youtube);
+  if(!v.video&&!yt)poeDica();
   if(v.res){box.appendChild(cria('span','res',esc(v.res)))}
   if(v.video){
     vid=document.createElement('video');
@@ -361,7 +370,7 @@ function cartaoVideo(v,o){
     if(o.auto&&!reduz){vid.autoplay=true;vid.setAttribute('autoplay','')}
     vid.src=encodeURI(v.video)+'#t=0.1';
     vid.addEventListener('error',function(){
-      vid.remove();vid=null;var p=box.querySelector('.play');if(p)p.remove();card.classList.add('sem');
+      vid.remove();vid=null;var p=box.querySelector('.play');if(p)p.remove();card.classList.add('sem');poeDica();
     });
     box.appendChild(vid);
     box.appendChild(cria('button','play'));
@@ -371,7 +380,7 @@ function cartaoVideo(v,o){
     var th=new Image();th.alt='';th.loading='lazy';th.decoding='async';
     th.onerror=function(){
       if(th.dataset.tent!=='1'){th.dataset.tent='1';th.src='https://i.ytimg.com/vi/'+yt+'/hqdefault.jpg'}
-      else{th.remove();var pb=box.querySelector('.play');if(pb)pb.remove();card.classList.add('sem')}
+      else{th.remove();var pb=box.querySelector('.play');if(pb)pb.remove();card.classList.add('sem');poeDica()}
     };
     th.src='https://i.ytimg.com/vi/'+yt+'/oar2.jpg';
     box.appendChild(th);
@@ -561,26 +570,27 @@ function montaNichos(){
   });
 }
 
-function montaMarcas(){
-  var c=$('marcasConteudo');
-  c.appendChild(cria('div','sec-topo','<span class="etq">O que as marcas falam</span><h2>Quem já gravou comigo</h2>'));
-  var g=cria('div','elogios');
-  var el=(DADOS.elogios||[]).slice(0,3);
-  while(el.length<3)el.push({});
-  el.forEach(function(e,i){
-    if(e&&e.texto){
-      g.appendChild(cria('div','elogio','<blockquote>“'+esc(e.texto)+'”</blockquote><div class="quem"><b>'+esc(e.marca)+'</b><span>'+esc(e.detalhe)+'</span></div>'));
-    }else{
-      g.appendChild(cria('div','elogio vz','<b>Depoimento '+(i+1)+'</b><span>cole aqui a frase ou o print real da marca</span>'));
-    }
-  });
-  c.appendChild(g);
-  var marcas=(DADOS.marcas||[]).map(function(m){return typeof m==='string'?m:m.nome}).filter(Boolean);
-  var lm=cria('div','lista-marcas','<h3>Marcas que já atendi</h3>');
-  lm.appendChild(cria('div','pilulas',marcas.length?marcas.map(function(m){return '<span>'+esc(m)+'</span>'}).join(''):'<span class="vz">cole aqui as marcas que você já atendeu</span>'));
-  c.appendChild(lm);
+function montaProcesso(){
+  var c=$('processoConteudo');
+  c.appendChild(cria('div','sec-topo','<span class="etq">Como funciona</span><h2>Meu processo de trabalho</h2>'));
+  c.appendChild(cria('div','passos',(DADOS.processo||[]).map(function(p,i){
+    return '<div class="passo"><div class="n">'+(i+1)+'</div><h3>'+esc(p.titulo)+'</h3><p>'+esc(p.texto)+'</p></div>';
+  }).join('')));
 }
 
+function montaPacotes(){
+  var c=$('pacotesConteudo');
+  c.appendChild(cria('div','sec-topo','<span class="etq">Pacotes e valores</span><h2>Escolha o seu pacote</h2>'));
+  var g=cria('div','pacotes');
+  (DADOS.pacotes||[]).forEach(function(p,i,a){
+    var msg='Oi, '+primeiroNome()+'! Vi seu portfólio e quero o '+p.nome+' ('+p.preco+').';
+    var card=cria('div','pacote'+(i===a.length-1?' top':''),
+      '<h3>'+esc(p.nome)+'</h3><p class="inc">'+esc(p.inclui)+'</p><div class="preco">'+esc(p.preco)+'</div>'+
+      '<a class="btn '+(i===a.length-1?'btn-p':'btn-s')+'" target="_blank" rel="noopener" href="'+esc(linkContato(msg))+'">Quero este pacote</a>');
+    g.appendChild(card);
+  });
+  c.appendChild(g);
+}
 function montaContato(){
   var c=$('contatoConteudo');
   var insta='https://instagram.com/'+String(DADOS.instagram||'').replace(/^@/,'');
@@ -641,7 +651,7 @@ function abreNichoDoLink(){
 
 function iniciar(){
   iniciaUmami();
-  montaTopo();montaCapa();montaSobre();montaFaixa();montaDestaques();montaNichos();montaMarcas();montaContato();
+  montaTopo();montaCapa();montaSobre();montaFaixa();montaDestaques();montaNichos();montaProcesso();montaPacotes();montaContato();
   $('player').addEventListener('click',function(e){if(e.target===this||e.target.closest('#playerX'))fechaPlayer()});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')fechaPlayer()});
   abreNichoDoLink();
@@ -715,9 +725,9 @@ var DADOS = {
   //  video: caminho do .mp4 (vertical 9:16) OU youtube: link do Short | capa: imagem opcional (deixe "")
   //  res: resultado real, se tiver (ex.: "116 vendas"). Sem resultado, deixe "".
   destaques: [
-    { titulo: "", nicho: "", formato: "", video: "midia/destaques/1.mp4", capa: "", res: "" },
-    { titulo: "", nicho: "", formato: "", video: "midia/destaques/2.mp4", capa: "", res: "" },
-    { titulo: "", nicho: "", formato: "", video: "midia/destaques/3.mp4", capa: "", res: "" }
+    { titulo: "Rork AI",    nicho: "tech", formato: "", youtube: "https://youtube.com/shorts/USoTBvR5kSA", video: "", capa: "", res: "" },
+    { titulo: "OpenArt AI", nicho: "tech", formato: "", youtube: "https://youtube.com/shorts/tM1QTaIPDPo", video: "", capa: "", res: "" },
+    { titulo: "Upwork AI",  nicho: "tech", formato: "", youtube: "https://youtube.com/shorts/6KaH7qjrbM4", video: "", capa: "", res: "" }
   ],
 
   // Uma página por nicho. Cada nicho precisa de pelo menos 3 vídeos.
@@ -726,13 +736,13 @@ var DADOS = {
   // O link ?c=skincare abre direto nesse nicho (o nome do nicho sem acento, com hífen).
   nichos: [
     { nome: "beleza", videos: [
-      { titulo: "Cabelos 1", formato: "", youtube: "https://youtube.com/shorts/nFIZ9MAlepw", video: "", capa: "" }
+      { titulo: "Regeneração e Nutrição Match - O Boticário", formato: "", youtube: "https://youtube.com/shorts/nFIZ9MAlepw", video: "", capa: "" }
     ] },
     { nome: "skincare", videos: [] },
     // Vídeos do YouTube: use o campo youtube (link do Short). Se um dia tiver o arquivo .mp4, preencha video e deixe youtube vazio.
     { nome: "tech", videos: [
-      { titulo: "Organização e produtividade 1", formato: "", youtube: "https://youtube.com/shorts/yBmrGvqWNko", video: "", capa: "" },
-      { titulo: "Organização e produtividade 2", formato: "", youtube: "https://youtube.com/shorts/AZv_eOydVGI", video: "", capa: "" },
+      { titulo: "Lovable", formato: "", youtube: "https://youtube.com/shorts/yBmrGvqWNko", video: "", capa: "" },
+      { titulo: "Lovable", formato: "", youtube: "https://youtube.com/shorts/AZv_eOydVGI", video: "", capa: "" },
       { titulo: "Rork AI",                       formato: "", youtube: "https://youtube.com/shorts/USoTBvR5kSA", video: "", capa: "" },
       { titulo: "OpenArt AI",                    formato: "", youtube: "https://youtube.com/shorts/tM1QTaIPDPo", video: "", capa: "" },
       { titulo: "Upwork AI",                     formato: "", youtube: "https://youtube.com/shorts/6KaH7qjrbM4", video: "", capa: "" },
@@ -740,12 +750,19 @@ var DADOS = {
     ] }
   ],
 
-  // Três depoimentos REAIS de marcas. Vazio aparece como lacuna. Nunca invente.
-  //  texto: a frase da marca | marca: nome da marca | detalhe: contexto (ex.: "campanha de lançamento")
-  elogios: [
-    { texto: "", marca: "", detalhe: "" },
-    { texto: "", marca: "", detalhe: "" },
-    { texto: "", marca: "", detalhe: "" }
+  // Como funciona o meu trabalho (4 passos)
+  processo: [
+    { titulo: "Briefing",  texto: "Entendo a marca, o produto e o público antes de começar." },
+    { titulo: "Roteiro",   texto: "Escrevo o roteiro, você aprova e eu ajusto o que precisar." },
+    { titulo: "Produção",  texto: "Gravo com cuidado: luz, enquadramento e fala." },
+    { titulo: "Entrega",   texto: "Vídeos editados e organizados, entregues no prazo combinado." }
+  ],
+
+  // Pacotes e valores (o último aparece com o contorno em destaque)
+  pacotes: [
+    { nome: "Vídeo UGC",      inclui: "1 vídeo",             preco: "R$ 180" },
+    { nome: "Pacote Teste",   inclui: "1 vídeo + 4 fotos",   preco: "R$ 240" },
+    { nome: "Pacote Premium", inclui: "3 vídeos + 12 fotos", preco: "R$ 590" }
   ],
 
   // Marcas que você já atendeu. Só o nome ("Marca X") ou com logo: { nome: "Marca X", logo: "midia/logos/marca-x.png" }
