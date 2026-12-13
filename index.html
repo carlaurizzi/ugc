@@ -198,7 +198,11 @@ section[id],#faixa{scroll-margin-top:calc(var(--nav) + 8px)}
 /* player */
 .player{position:fixed;inset:0;background:rgba(20,20,20,.88);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
 .player.aberto{display:flex}
-.player video{height:min(88vh,860px);aspect-ratio:9/16;max-width:100%;border-radius:16px;background:#000;object-fit:contain}
+.player video,.player iframe{height:min(88vh,860px);aspect-ratio:9/16;max-width:100%;border-radius:16px;background:#000;object-fit:contain}
+.player iframe{display:none;border:0}
+.player.yt iframe{display:block}
+.player.yt video{display:none}
+.vid-box img{z-index:0}
 .player .x{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .player .x svg{width:18px;height:18px;stroke:var(--preto);stroke-width:2.4;stroke-linecap:round;fill:none}
 
@@ -280,6 +284,7 @@ section[id],#faixa{scroll-margin-top:calc(var(--nav) + 8px)}
 <div class="player" id="player" role="dialog" aria-modal="true" aria-label="Player de vídeo">
   <button class="x" id="playerX" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
   <video id="playerVideo" controls playsinline></video>
+  <iframe id="playerYt" title="Vídeo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
 </div>
 
 <script>
@@ -344,6 +349,7 @@ function cartaoVideo(v,o){
   var box=cria('div','vid-box');
   box.innerHTML='<div class="dica">'+ICO_VIDEO+'<span>'+esc(o.dica||'Coloque o vídeo aqui')+'</span><code>'+esc(v.video||o.arquivo||'')+'</code></div>';
   var vid=null;
+  var yt=v.video?'':ytId(v.youtube);
   if(v.res){box.appendChild(cria('span','res',esc(v.res)))}
   if(v.video){
     vid=document.createElement('video');
@@ -360,6 +366,17 @@ function cartaoVideo(v,o){
     box.appendChild(vid);
     box.appendChild(cria('button','play'));
     box.lastChild.setAttribute('aria-label','Assistir '+(v.titulo||'vídeo'));
+  }else if(yt){
+    /* YouTube: miniatura vertical; o vídeo toca no player grande ao clicar */
+    var th=new Image();th.alt='';th.loading='lazy';th.decoding='async';
+    th.onerror=function(){
+      if(th.dataset.tent!=='1'){th.dataset.tent='1';th.src='https://i.ytimg.com/vi/'+yt+'/hqdefault.jpg'}
+      else{th.remove();var pb=box.querySelector('.play');if(pb)pb.remove();card.classList.add('sem')}
+    };
+    th.src='https://i.ytimg.com/vi/'+yt+'/oar2.jpg';
+    box.appendChild(th);
+    box.appendChild(cria('button','play'));
+    box.lastChild.setAttribute('aria-label','Assistir '+(v.titulo||'vídeo'));
   }else{card.classList.add('sem')}
   card.appendChild(box);
   if(o.forte)card.appendChild(cria('span','forte-leg','✦ o mais forte'));
@@ -372,8 +389,9 @@ function cartaoVideo(v,o){
   if(m.children.length)cap.appendChild(m);
   card.appendChild(cap);
 
-  if(vid){
-    if(o.auto&&!reduz&&'IntersectionObserver' in window){
+  if(vid||yt){
+    if(!vid){}
+    else if(o.auto&&!reduz&&'IntersectionObserver' in window){
       new IntersectionObserver(function(es){es.forEach(function(e){
         if(!vid)return;
         if(e.isIntersecting){var p=vid.play();if(p&&p.catch)p.catch(function(){})}else vid.pause();
@@ -382,7 +400,7 @@ function cartaoVideo(v,o){
       card.addEventListener('mouseenter',function(){if(vid){var p=vid.play();if(p&&p.catch)p.catch(function(){})}});
       card.addEventListener('mouseleave',function(){if(vid){vid.pause();try{vid.currentTime=.1}catch(e){}}});
     }
-    var abre=function(){if(vid)abrePlayer(v)};
+    var abre=function(){if(card.classList.contains('sem'))return;abrePlayer(v)};
     card.addEventListener('click',abre);
     card.tabIndex=0;card.setAttribute('role','button');
     card.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();abre()}});
@@ -391,19 +409,34 @@ function cartaoVideo(v,o){
 }
 
 /* Player grande */
+function ytId(s){
+  s=String(s||'').trim();if(!s)return '';
+  var m=s.match(/(?:shorts\/|youtu\.be\/|[?&]v=|embed\/)([A-Za-z0-9_-]{11})/);
+  if(m)return m[1];
+  return /^[A-Za-z0-9_-]{11}$/.test(s)?s:'';
+}
 function abrePlayer(v){
-  var p=$('player'),pv=$('playerVideo');
-  pv.src=encodeURI(v.video);
-  pv.setAttribute('aria-label',v.titulo||'Vídeo');
+  var p=$('player'),pv=$('playerVideo'),py=$('playerYt');
+  var yt=v.video?'':ytId(v.youtube);
+  if(yt){
+    p.classList.add('yt');
+    py.title=v.titulo||'Vídeo';
+    py.src='https://www.youtube-nocookie.com/embed/'+yt+'?autoplay=1&playsinline=1&rel=0';
+  }else{
+    p.classList.remove('yt');
+    pv.src=encodeURI(v.video);
+    pv.setAttribute('aria-label',v.titulo||'Vídeo');
+    pv.muted=false;
+    var pr=pv.play();if(pr&&pr.catch)pr.catch(function(){});
+  }
   p.classList.add('aberto');document.body.style.overflow='hidden';
-  pv.muted=false;
-  var pr=pv.play();if(pr&&pr.catch)pr.catch(function(){});
   medeVideo(v.titulo||'sem titulo');
 }
 function fechaPlayer(){
-  var p=$('player'),pv=$('playerVideo');
+  var p=$('player'),pv=$('playerVideo'),py=$('playerYt');
   if(!p.classList.contains('aberto'))return;
   pv.pause();pv.removeAttribute('src');pv.load();
+  py.removeAttribute('src');p.classList.remove('yt');
   p.classList.remove('aberto');document.body.style.overflow='';
 }
 
@@ -679,7 +712,7 @@ var DADOS = {
 
   // Os 3 MELHORES vídeos (não os mais recentes). O primeiro é o mais forte.
   //  titulo: título curto | nicho | formato: ADS, review, unboxing, tutorial ou nativo
-  //  video: caminho do .mp4 (vertical 9:16) | capa: imagem opcional (deixe "")
+  //  video: caminho do .mp4 (vertical 9:16) OU youtube: link do Short | capa: imagem opcional (deixe "")
   //  res: resultado real, se tiver (ex.: "116 vendas"). Sem resultado, deixe "".
   destaques: [
     { titulo: "", nicho: "", formato: "", video: "midia/destaques/1.mp4", capa: "", res: "" },
@@ -696,28 +729,21 @@ var DADOS = {
     { nome: "skincare",           videos: [] },
     { nome: "maquiagem",          videos: [] },
     { nome: "cabelo", videos: [
-      // YouTube: https://youtube.com/shorts/nFIZ9MAlepw  (falta o arquivo .mp4 desse vídeo)
-      { titulo: "Cabelos 1", formato: "", video: "midia/nichos/cabelo/1.mp4", capa: "" }
+      { titulo: "Cabelos 1", formato: "", youtube: "https://youtube.com/shorts/nFIZ9MAlepw", video: "", capa: "" }
     ] },
     { nome: "moda",               videos: [] },
     { nome: "casa e decoração",   videos: [] },   // pasta: midia/nichos/casa-e-decoracao
     { nome: "comida",             videos: [] },
     { nome: "fitness",            videos: [] },
     { nome: "tech",               videos: [] },
-    // Links do YouTube não tocam aqui: exporte cada vídeo em .mp4 e salve com o nome indicado.
-    { nome: "organização e produtividade", videos: [   // pasta: midia/nichos/organizacao-e-produtividade
-      // https://youtube.com/shorts/yBmrGvqWNko
-      { titulo: "Organização e produtividade 1", formato: "", video: "midia/nichos/organizacao-e-produtividade/1.mp4", capa: "" },
-      // https://youtube.com/shorts/AZv_eOydVGI
-      { titulo: "Organização e produtividade 2", formato: "", video: "midia/nichos/organizacao-e-produtividade/2.mp4", capa: "" },
-      // https://youtube.com/shorts/USoTBvR5kSA
-      { titulo: "Rork AI", formato: "", video: "midia/nichos/organizacao-e-produtividade/3.mp4", capa: "" },
-      // https://youtube.com/shorts/tM1QTaIPDPo
-      { titulo: "OpenArt AI", formato: "", video: "midia/nichos/organizacao-e-produtividade/4.mp4", capa: "" },
-      // https://youtube.com/shorts/6KaH7qjrbM4
-      { titulo: "Upwork AI", formato: "", video: "midia/nichos/organizacao-e-produtividade/5.mp4", capa: "" },
-      // https://youtube.com/shorts/V7eMTSG4038
-      { titulo: "Water Minder App", formato: "", video: "midia/nichos/organizacao-e-produtividade/6.mp4", capa: "" }
+    // Vídeos do YouTube: use o campo youtube (link do Short). Se um dia tiver o arquivo .mp4, preencha video e deixe youtube vazio.
+    { nome: "organização e produtividade", videos: [
+      { titulo: "Organização e produtividade 1", formato: "", youtube: "https://youtube.com/shorts/yBmrGvqWNko", video: "", capa: "" },
+      { titulo: "Organização e produtividade 2", formato: "", youtube: "https://youtube.com/shorts/AZv_eOydVGI", video: "", capa: "" },
+      { titulo: "Rork AI",                       formato: "", youtube: "https://youtube.com/shorts/USoTBvR5kSA", video: "", capa: "" },
+      { titulo: "OpenArt AI",                    formato: "", youtube: "https://youtube.com/shorts/tM1QTaIPDPo", video: "", capa: "" },
+      { titulo: "Upwork AI",                     formato: "", youtube: "https://youtube.com/shorts/6KaH7qjrbM4", video: "", capa: "" },
+      { titulo: "Water Minder App",              formato: "", youtube: "https://youtube.com/shorts/V7eMTSG4038", video: "", capa: "" }
     ] },
     { nome: "viagem",             videos: [] }
   ],
