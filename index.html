@@ -30,7 +30,7 @@ body{font-family:'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif;font-si
 img,video{display:block;max-width:100%}
 a{color:inherit}
 h1,h2,h3{color:var(--titulo);font-weight:600;letter-spacing:-.035em;line-height:1.1}
-section[id],#faixa{scroll-margin-top:calc(var(--nav) + 8px)}
+section[id]{scroll-margin-top:calc(var(--nav) + 8px)}
 .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
 .sec{padding:88px 0}
 .sec.cinza{background:var(--cinza)}
@@ -105,17 +105,6 @@ section[id],#faixa{scroll-margin-top:calc(var(--nav) + 8px)}
 .metodo{display:inline-block;background:#fff;border:1px solid var(--linha);border-radius:999px;padding:9px 18px;font-size:13.5px;font-weight:500;color:var(--titulo)}
 .metodo b{color:var(--roxo);font-weight:600}
 
-/* faixa de marcas */
-.faixa{border-bottom:1px solid var(--linha);padding:20px 0;overflow:hidden}
-.faixa small{display:block;text-align:center;font-size:12px;color:var(--apoio);margin-bottom:12px;font-weight:500}
-.faixa-pista{display:flex;width:max-content;animation:rola 40s linear infinite}
-.faixa:hover .faixa-pista{animation-play-state:paused}
-.faixa-grupo{display:flex;align-items:center;gap:44px;padding-right:44px}
-.faixa-it{font-weight:600;font-size:16px;color:#8A8A84;letter-spacing:-.02em;white-space:nowrap;display:flex;align-items:center;height:32px}
-.faixa-it img{height:28px;width:auto;max-width:120px;object-fit:contain;filter:grayscale(1);opacity:.7}
-.faixa-it.vz{border:1px dashed #C9C9C3;border-radius:999px;padding:0 16px;font-size:13px;font-weight:500}
-@keyframes rola{to{transform:translateX(-50%)}}
-
 /* destaques */
 .dest-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:960px;margin:0 auto}
 .card-v{cursor:pointer;min-width:0}
@@ -183,11 +172,6 @@ section[id],#faixa{scroll-margin-top:calc(var(--nav) + 8px)}
 .orc .gotcha{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;overflow:hidden}
 .orc .ok{text-align:center;padding:24px 0;font-size:20px;font-weight:600;color:var(--titulo);letter-spacing:-.03em}
 .orc .erro{grid-column:1/-1;text-align:center;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:12px}
-.duvidas{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:64px;text-align:left}
-.duvida{border-top:1px solid var(--linha);padding-top:18px}
-.duvida h3{font-size:15px;letter-spacing:-.02em;margin-bottom:6px}
-.duvida p{font-size:14px;color:var(--texto)}
-.duvida p.vz{color:var(--apoio);font-style:italic}
 .rodape{border-top:1px solid var(--linha);padding:28px 0 96px;text-align:center;font-size:13px;color:var(--apoio)}
 .rodape b{color:var(--titulo);font-weight:600}
 
@@ -209,7 +193,6 @@ section[id],#faixa{scroll-margin-top:calc(var(--nav) + 8px)}
 /* tablet */
 @media (max-width:1000px){
   .carr .card-v{flex-basis:calc((100% - 16px)/2)}
-  .duvidas{grid-template-columns:repeat(2,1fr)}
   .sobre-grid{gap:40px}
 }
 @media (max-width:900px){
@@ -243,13 +226,11 @@ section[id],#faixa{scroll-margin-top:calc(var(--nav) + 8px)}
   .setas{display:none}
   .orc{padding:20px}
   .orc form{grid-template-columns:1fr}
-  .duvidas{grid-template-columns:1fr;gap:20px}
   .passos{grid-template-columns:1fr}
   .sec{padding:56px 0}
 }
 @media (prefers-reduced-motion:reduce){
-  .selo svg.giro,.faixa-pista{animation:none}
-  .faixa{overflow-x:auto}
+  .selo svg.giro{animation:none}
 }
 </style>
 </head>
@@ -274,7 +255,6 @@ section[id],#faixa{scroll-margin-top:calc(var(--nav) + 8px)}
 <main>
   <section class="capa" id="capa"><div class="wrap" id="capaConteudo"></div></section>
   <section class="sec cinza" id="sobre"><div class="wrap" id="sobreConteudo"></div></section>
-  <div class="faixa" id="faixa" aria-label="Marcas que já atendi"></div>
   <section class="sec cinza" id="destaques"><div class="wrap" id="destConteudo"></div></section>
   <section class="sec" id="nichos"><div class="wrap" id="nichosConteudo"></div></section>
   <section class="sec cinza" id="processo"><div class="wrap" id="processoConteudo"></div></section>
@@ -504,32 +484,6 @@ function montaSobre(){
   g.appendChild(d);c.appendChild(g);
 }
 
-function montaFaixa(){
-  var f=$('faixa');
-  var marcas=(DADOS.marcas||[]).map(function(m){return typeof m==='string'?{nome:m}:m}).filter(function(m){return m&&(m.nome||m.logo)});
-  var grupo=cria('div','faixa-grupo');
-  if(!marcas.length){
-    for(var i=0;i<6;i++)grupo.appendChild(cria('span','faixa-it vz','sua marca aqui'));
-    f.appendChild(cria('small','','Marcas que já atendi · preencha em DADOS.marcas'));
-  }else{
-    marcas.forEach(function(m){
-      var it=cria('span','faixa-it');
-      if(m.logo){
-        var im=new Image();im.alt=m.nome||'';im.src=encodeURI(m.logo);
-        im.onerror=function(){it.textContent=m.nome||''};
-        it.appendChild(im);
-      }else it.textContent=m.nome;
-      grupo.appendChild(it);
-    });
-    f.appendChild(cria('small','','Marcas que já atendi'));
-  }
-  var pista=cria('div','faixa-pista');
-  pista.appendChild(grupo);
-  var copia=grupo.cloneNode(true);copia.setAttribute('aria-hidden','true');
-  pista.appendChild(copia);
-  f.appendChild(pista);
-}
-
 function montaDestaques(){
   var c=$('destConteudo');
   c.appendChild(cria('div','sec-topo','<span class="etq">Destaques</span><h2>Meus melhores vídeos</h2>'));
@@ -600,11 +554,6 @@ function montaContato(){
     '<a class="btn btn-s" target="_blank" rel="noopener" href="'+esc(insta)+'">Instagram '+esc(DADOS.instagram)+'</a></div>';
   c.innerHTML=h;
   if(DADOS.formspree)c.appendChild(montaForm());
-  var d=cria('div','duvidas');
-  (DADOS.duvidas||[]).forEach(function(q){
-    d.appendChild(cria('div','duvida','<h3>'+esc(q.p)+'</h3><p'+(q.r?'':' class="vz"')+'>'+esc(q.r||q.dica||'Escreva sua resposta em DADOS.duvidas')+'</p>'));
-  });
-  c.appendChild(d);
   $('rodape').innerHTML='<b>'+esc(DADOS.nome)+'</b> · UGC creator · aluna da Rafa Chagas';
 }
 
@@ -651,7 +600,7 @@ function abreNichoDoLink(){
 
 function iniciar(){
   iniciaUmami();
-  montaTopo();montaCapa();montaSobre();montaFaixa();montaDestaques();montaNichos();montaProcesso();montaPacotes();montaContato();
+  montaTopo();montaCapa();montaSobre();montaDestaques();montaNichos();montaProcesso();montaPacotes();montaContato();
   $('player').addEventListener('click',function(e){if(e.target===this||e.target.closest('#playerX'))fechaPlayer()});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')fechaPlayer()});
   abreNichoDoLink();
@@ -738,7 +687,9 @@ var DADOS = {
     { nome: "beleza", videos: [
       { titulo: "Regeneração e Nutrição Match - O Boticário", formato: "", youtube: "https://youtube.com/shorts/nFIZ9MAlepw", video: "", capa: "" }
     ] },
-    { nome: "skincare", videos: [] },
+    { nome: "skincare", videos: [
+      { titulo: "Advanced Snail 96 Mucin Power Essence", formato: "", youtube: "https://youtube.com/shorts/ENey9M4L1WE", video: "", capa: "" }
+    ] },
     // Vídeos do YouTube: use o campo youtube (link do Short). Se um dia tiver o arquivo .mp4, preencha video e deixe youtube vazio.
     { nome: "tech", videos: [
       { titulo: "Lovable", formato: "", youtube: "https://youtube.com/shorts/yBmrGvqWNko", video: "", capa: "" },
@@ -763,19 +714,7 @@ var DADOS = {
     { nome: "Vídeo UGC",      inclui: "1 vídeo",             preco: "R$ 180" },
     { nome: "Pacote Teste",   inclui: "1 vídeo + 4 fotos",   preco: "R$ 240" },
     { nome: "Pacote Premium", inclui: "3 vídeos + 12 fotos", preco: "R$ 590" }
-  ],
-
-  // Marcas que você já atendeu. Só o nome ("Marca X") ou com logo: { nome: "Marca X", logo: "midia/logos/marca-x.png" }
-  marcas: [],
-
-  // Quatro dúvidas comuns. Deixe r vazio para aparecer como lacuna com a dica.
-  duvidas: [
-    { p: "Onde posso usar o conteúdo?", r: "", dica: "Defina aqui (ex.: orgânico e anúncios da marca, em todas as redes)" },
-    { p: "Por quanto tempo?",           r: "", dica: "Defina aqui o período de uso (ex.: 3 meses, renovável)" },
-    { p: "Tem exclusividade?",          r: "", dica: "Defina aqui se há exclusividade de categoria e por quanto tempo" },
-    { p: "Qual o prazo?",               r: "Entrego em até 15 dias." }
-  ]
-};
+  ] };
 
 iniciar();
 </script>
