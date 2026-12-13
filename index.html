@@ -15,7 +15,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
 
 <style>
 :root{
@@ -112,6 +112,17 @@ section[id]{scroll-margin-top:calc(var(--nav) + 8px)}
 .card-v .vid-box{border-radius:16px}
 .forte .vid-box{border:3px solid var(--roxo)}
 .forte-leg{display:block;color:var(--roxo);font-size:13px;font-weight:600;margin-top:10px}
+/* capa editorial (cores e fontes do sistema visual da Carla) */
+.vid-box.ed{container-type:inline-size;background:#3a1f17;border-color:#3a1f17}
+.vid-box.ed .foto-ed{position:absolute;left:0;right:0;top:0;height:66%;overflow:hidden}
+.vid-box.ed .foto-ed img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vid-box.ed .faixa-ed{position:absolute;left:0;right:0;bottom:0;height:34%;background:#3a1f17;padding:4.5cqw 6cqw 5cqw;display:flex;flex-direction:column;justify-content:space-between;text-align:left}
+.faixa-ed .k{font:500 max(12px,4.4cqw)/1.2 'DM Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#feb3c6}
+.faixa-ed .t{font:400 max(26px,13.5cqw)/.92 'Instrument Serif',Georgia,serif;letter-spacing:-.035em;color:#f3edd8;margin:0}
+.faixa-ed .t i{font-style:italic;color:#fdfbc6}
+.faixa-ed .c{font:500 max(12px,3.8cqw)/1.2 'DM Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#cfc3bb}
+.vid-box.ed .play{bottom:calc(34% + 12px)}
+.vid-box.ed .res{z-index:3}
 .play{position:absolute;right:12px;bottom:12px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.94);display:flex;align-items:center;justify-content:center;border:0}
 .play::after{content:"";border-left:11px solid var(--preto);border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
 .res{position:absolute;left:12px;top:12px;background:var(--lav);color:var(--roxo);font-size:12.5px;font-weight:600;padding:5px 12px;border-radius:999px;z-index:2}
@@ -358,12 +369,23 @@ function cartaoVideo(v,o){
   }else if(yt){
     /* YouTube: miniatura vertical; o vídeo toca no player grande ao clicar */
     var th=new Image();th.alt='';th.loading='lazy';th.decoding='async';
+    var usaEd=!!v.capa;   /* capa própria: foto + faixa editorial */
     th.onerror=function(){
+      if(usaEd){usaEd=false;box.classList.remove('ed');var fe=box.querySelector('.foto-ed'),fx=box.querySelector('.faixa-ed');if(fe)fe.remove();if(fx)fx.remove();box.appendChild(th)}
       if(th.dataset.tent!=='1'){th.dataset.tent='1';th.src='https://i.ytimg.com/vi/'+yt+'/hqdefault.jpg'}
       else{th.remove();var pb=box.querySelector('.play');if(pb)pb.remove();card.classList.add('sem');poeDica()}
     };
-    th.src='https://i.ytimg.com/vi/'+yt+'/oar2.jpg';
-    box.appendChild(th);
+    if(usaEd){
+      th.src=encodeURI(v.capa);
+      if(v.foco)th.style.objectPosition=v.foco;
+      box.classList.add('ed');
+      var fe=cria('div','foto-ed');fe.appendChild(th);box.appendChild(fe);
+      var tit=esc(v.chamada||v.titulo||'').replace(/\*(.+?)\*/g,'<i>$1</i>');
+      box.appendChild(cria('div','faixa-ed','<span class="k">'+esc(v.kicker||v.nicho||'')+'</span><p class="t">'+tit+'</p><span class="c">Carla Urizzi · UGC</span>'));
+    }else{
+      th.src='https://i.ytimg.com/vi/'+yt+'/oar2.jpg';
+      box.appendChild(th);
+    }
     box.appendChild(cria('button','play'));
     box.lastChild.setAttribute('aria-label','Assistir '+(v.titulo||'vídeo'));
   }else{card.classList.add('sem')}
@@ -672,11 +694,12 @@ var DADOS = {
   // Os 3 MELHORES vídeos (não os mais recentes). O primeiro é o mais forte.
   //  titulo: título curto | nicho | formato: ADS, review, unboxing, tutorial ou nativo
   //  video: caminho do .mp4 (vertical 9:16) OU youtube: link do Short | capa: imagem opcional (deixe "")
+  //  capa: imagem da capa (midia/capas/...) | foco: parte da foto que fica (ex.: "50% 0%" = topo) | chamada: título da capa, a palavra entre *asteriscos* vira destaque | kicker: etiqueta pequena
   //  res: resultado real, se tiver (ex.: "116 vendas"). Sem resultado, deixe "".
   destaques: [
-    { titulo: "Rork AI",    nicho: "tech", formato: "", youtube: "https://youtube.com/shorts/USoTBvR5kSA", video: "", capa: "", res: "" },
-    { titulo: "OpenArt AI", nicho: "tech", formato: "", youtube: "https://youtube.com/shorts/tM1QTaIPDPo", video: "", capa: "", res: "" },
-    { titulo: "Upwork AI",  nicho: "tech", formato: "", youtube: "https://youtube.com/shorts/6KaH7qjrbM4", video: "", capa: "", res: "" }
+    { titulo: "Rork AI",    nicho: "tech", formato: "", youtube: "https://youtube.com/shorts/USoTBvR5kSA", video: "", capa: "midia/capas/rork.jpg", foco: "50% 0%", chamada: "Rork *AI*", kicker: "Tech", res: "" },
+    { titulo: "OpenArt AI", nicho: "tech", formato: "", youtube: "https://youtube.com/shorts/tM1QTaIPDPo", video: "", capa: "midia/capas/openart.jpg", foco: "50% 0%", chamada: "OpenArt *AI*", kicker: "Tech", res: "" },
+    { titulo: "Upwork AI",  nicho: "tech", formato: "", youtube: "https://youtube.com/shorts/6KaH7qjrbM4", video: "", capa: "midia/capas/upwork.jpg", foco: "50% 0%", chamada: "Upwork *AI*", kicker: "Tech", res: "" }
   ],
 
   // Uma página por nicho. Cada nicho precisa de pelo menos 3 vídeos.
@@ -685,19 +708,19 @@ var DADOS = {
   // O link ?c=skincare abre direto nesse nicho (o nome do nicho sem acento, com hífen).
   nichos: [
     { nome: "beleza", videos: [
-      { titulo: "Regeneração e Nutrição Match - O Boticário", formato: "", youtube: "https://youtube.com/shorts/nFIZ9MAlepw", video: "", capa: "" }
+      { titulo: "Regeneração e Nutrição Match - O Boticário", formato: "", youtube: "https://youtube.com/shorts/nFIZ9MAlepw", video: "", capa: "midia/capas/boticario-match.jpg", foco: "50% 0%", chamada: "Regeneração e *Nutrição*", kicker: "Beleza · O Boticário" }
     ] },
     { nome: "skincare", videos: [
-      { titulo: "Advanced Snail 96 Mucin Power Essence", formato: "", youtube: "https://youtube.com/shorts/ENey9M4L1WE", video: "", capa: "" }
+      { titulo: "Advanced Snail 96 Mucin Power Essence", formato: "", youtube: "https://youtube.com/shorts/ENey9M4L1WE", video: "", capa: "midia/capas/skincare-snail.jpg", foco: "50% 0%", chamada: "Snail 96 *Mucin* Power Essence", kicker: "Skincare" }
     ] },
     // Vídeos do YouTube: use o campo youtube (link do Short). Se um dia tiver o arquivo .mp4, preencha video e deixe youtube vazio.
     { nome: "tech", videos: [
-      { titulo: "Lovable", formato: "", youtube: "https://youtube.com/shorts/yBmrGvqWNko", video: "", capa: "" },
-      { titulo: "Lovable", formato: "", youtube: "https://youtube.com/shorts/AZv_eOydVGI", video: "", capa: "" },
-      { titulo: "Rork AI",                       formato: "", youtube: "https://youtube.com/shorts/USoTBvR5kSA", video: "", capa: "" },
-      { titulo: "OpenArt AI",                    formato: "", youtube: "https://youtube.com/shorts/tM1QTaIPDPo", video: "", capa: "" },
-      { titulo: "Upwork AI",                     formato: "", youtube: "https://youtube.com/shorts/6KaH7qjrbM4", video: "", capa: "" },
-      { titulo: "Water Minder App",              formato: "", youtube: "https://youtube.com/shorts/V7eMTSG4038", video: "", capa: "" }
+      { titulo: "Lovable", formato: "", youtube: "https://youtube.com/shorts/yBmrGvqWNko", video: "", capa: "midia/capas/lovable-1.jpg", foco: "50% 0%", chamada: "*Lovable*", kicker: "Tech" },
+      { titulo: "Lovable", formato: "", youtube: "https://youtube.com/shorts/AZv_eOydVGI", video: "", capa: "midia/capas/lovable-2.jpg", foco: "50% 0%", chamada: "*Lovable*", kicker: "Tech" },
+      { titulo: "Rork AI",                       formato: "", youtube: "https://youtube.com/shorts/USoTBvR5kSA", video: "", capa: "midia/capas/rork.jpg", foco: "50% 0%", chamada: "Rork *AI*", kicker: "Tech" },
+      { titulo: "OpenArt AI",                    formato: "", youtube: "https://youtube.com/shorts/tM1QTaIPDPo", video: "", capa: "midia/capas/openart.jpg", foco: "50% 0%", chamada: "OpenArt *AI*", kicker: "Tech" },
+      { titulo: "Upwork AI",                     formato: "", youtube: "https://youtube.com/shorts/6KaH7qjrbM4", video: "", capa: "midia/capas/upwork.jpg", foco: "50% 0%", chamada: "Upwork *AI*", kicker: "Tech" },
+      { titulo: "Water Minder App",              formato: "", youtube: "https://youtube.com/shorts/V7eMTSG4038", video: "", capa: "midia/capas/water-minder.jpg", foco: "50% 15%", chamada: "Water Minder *App*", kicker: "Tech" }
     ] }
   ],
 
