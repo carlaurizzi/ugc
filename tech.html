@@ -284,6 +284,7 @@ function linkContato(texto){
   if(temZap()){return 'https://wa.me/'+String(DADOS.whatsapp).replace(/\D/g,'')+'?text='+encodeURIComponent(texto||msgPronta())}
   return 'mailto:'+DADOS.email+'?subject='+encodeURIComponent('Vi seu portfólio e quero conversar sobre vídeos pra minha marca')+'&body='+encodeURIComponent(texto||msgPronta())
 }
+function linkEmail(){return 'mailto:'+DADOS.email+'?subject='+encodeURIComponent('Vi seu portfólio e quero conversar sobre vídeos pra minha marca')+'&body='+encodeURIComponent(msgPronta())}
 function rotuloContato(){return temZap()?'Chamar no WhatsApp':'Enviar e-mail'}
 function icoContato(){return temZap()?ICO_ZAP:ICO_MAIL}
 
@@ -528,7 +529,7 @@ function montaContato(){
   var c=$('contatoConteudo');
   var h='<span class="etq">Contato</span><h2>Bora fazer o vídeo da sua marca?</h2>'+
     '<p class="sub">Me conta o produto e o prazo. Eu respondo com um roteiro pra você aprovar antes de gravar.</p>'+
-    '<div class="acoes"><a class="btn btn-p" id="btnContato"'+(temZap()?' target="_blank" rel="noopener"':'')+' href="'+esc(linkContato())+'">'+icoContato()+esc(rotuloContato())+'</a></div>';
+    '<div class="acoes"><a class="btn btn-p" id="btnContato"'+(temZap()?' target="_blank" rel="noopener"':'')+' href="'+esc(linkContato())+'">'+icoContato()+esc(rotuloContato())+'</a>'+(temZap()&&DADOS.email?'<a class="btn btn-s" id="btnEmail" href="'+esc(linkEmail())+'">'+ICO_MAIL+'Enviar e-mail</a>':'')+'</div>';
   c.innerHTML=h;
   if(DADOS.formspree)c.appendChild(montaForm());
   $('rodape').innerHTML='<b>'+esc(DADOS.nome)+'</b> · UGC creator · aluna da Rafa Chagas';
