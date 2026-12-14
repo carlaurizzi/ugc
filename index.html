@@ -503,8 +503,8 @@ function montaDestaques(){
 function montaNichos(){
   var c=$('nichosConteudo');
   var nichos=DADOS.nichos||[];
-  c.appendChild(cria('div','sec-topo','<span class="etq">Nichos</span><h2>Ache o vídeo do seu nicho</h2>'));
-  c.appendChild(cria('div','atalhos',nichos.map(function(n){return '<a href="#nicho-'+slug(n.nome)+'">'+esc(n.nome)+'</a>'}).join('')));
+  c.appendChild(cria('div','sec-topo','<span class="etq">'+esc(DADOS.nichosEtiqueta||'Nichos')+'</span><h2>'+esc(DADOS.nichosTitulo||'Ache o vídeo do seu nicho')+'</h2>'));
+  if(nichos.length>1)c.appendChild(cria('div','atalhos',nichos.map(function(n){return '<a href="#nicho-'+slug(n.nome)+'">'+esc(n.nome)+'</a>'}).join('')));
   nichos.forEach(function(n){
     var vids=n.videos||[];
     var s=slug(n.nome);
@@ -632,6 +632,10 @@ var DADOS = {
 
   // ID do site no Umami (ex.: 1a2b3c4d-...). VAZIO = nenhuma métrica é ligada.
   umami: "",
+
+  // Etiqueta e título da seção de vídeos por nicho (opcionais; sem eles aparece "Nichos" / "Ache o vídeo do seu nicho")
+  nichosEtiqueta: "Nichos",
+  nichosTitulo: "Ache o vídeo do seu nicho",
 
   // Seus nichos em uma linha curta, para "UGC creator de ..."
   nichosResumo: "beleza, skincare, lifestyle e tech",
